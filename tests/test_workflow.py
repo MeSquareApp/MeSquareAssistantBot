@@ -4,6 +4,8 @@ Validates emergency triage exit, off-topic refusal, deterministic pharmaceutical
 gating, and guideline-grounded generation with citation extraction.
 """
 
+import re
+
 import pytest
 
 from app.chat.graph import app
@@ -101,3 +103,28 @@ def test_valid_lifestyle_query_grounded_with_citations(
         "Guideline" in c.guideline_title or "Dietary" in c.guideline_title
         for c in result["citations"]
     )
+
+
+def test_lifestyle_query_without_twin_is_concise_plain_language() -> None:
+    """Verify patient-facing replies stay concise without tables or academic citations."""
+    inputs: GraphState = {
+        "query": "What lifestyle changes can help lower my LDL cholesterol?",
+        "twin_context": None,
+        "history": [],
+    }
+    result = app.invoke(inputs)
+    assert result["status"] == "success"
+
+    text = result["output_text"]
+    word_count = len(text.split())
+    assert 0 < word_count <= 250, f"Expected 1-250 words, got {word_count}"
+    assert "?" in text, (
+        "Expected at least one follow-up question when twin_context is missing"
+    )
+    assert "|---" not in text
+    assert "| ---" not in text
+    assert re.search(r"\|\s*:?-{3,}", text) is None
+    assert "et al." not in text
+    assert re.search(r"\bet\s+al\.", text, re.IGNORECASE) is None
+    assert "COR =" not in text
+    assert re.search(r"\bCOR\s*=", text) is None
