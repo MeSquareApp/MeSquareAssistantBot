@@ -19,19 +19,20 @@ The assistant is not a medical doctor and does not diagnose, prescribe, or adjus
 uv sync
 ```
 
-Create a `.env` file in the project root:
+Create a `.env` file in the project root (for example, using Google AI Studio's OpenAI-compatible endpoint):
 
 ```env
 DATABASE_URL=postgresql+asyncpg://postgres.<project-ref>:<password>@aws-0-<region>.pooler.supabase.com:6543/postgres
-ARC_LLM_ENDPOINT=https://llm-api.arc.vt.edu/api/v1
-ARC_LLM_KEY=your-arc-api-key
-ARC_LLM_MODEL=gpt-oss-120b
-EMBEDDING_MODEL=Qwen3-Embedding-4B
+ARC_LLM_ENDPOINT=https://generativelanguage.googleapis.com/v1beta/openai/
+ARC_LLM_KEY=your-google-ai-studio-key
+ARC_LLM_MODEL=gemini-3.5-flash-lite
+EMBEDDING_MODEL=gemini-embedding-001
 
 # Optional
 ARC_LLM_CLASSIFIER_MODEL=   # model for topic triage; defaults to ARC_LLM_MODEL
 ARC_LLM_CONTEXT_TOKENS=     # context window size, if model is not in CONTEXT_TOKENS
-GENERATOR_MAX_TOKENS=1500   # maximum tokens generated per response
+GENERATOR_MAX_TOKENS=900    # maximum tokens generated per response
+INTERNAL_API_KEY=           # if set, requires X-Internal-API-Key header on /internal/v1/chat/stream
 ```
 
 ---
@@ -41,8 +42,8 @@ GENERATOR_MAX_TOKENS=1500   # maximum tokens generated per response
 ### Phase 1: Clinical Guideline RAG Knowledge Base
 
 Establishes the vector knowledge base in Supabase PostgreSQL:
-1. **Migrations**: `supabase db push` creates the `rag.guideline_chunks` table with `halfvec(2560)` and HNSW index.
-2. **Ingestion**: `uv run python scripts/ingest_guidelines.py` processes PDFs via Docling, chunks by headings, generates embeddings, and upserts rows.
+1. **Migrations**: `supabase db push` creates the `rag.guideline_chunks` table with `halfvec(3072)` and HNSW index.
+2. **Ingestion**: `uv run python scripts/ingest_guidelines.py` processes PDFs via Docling, chunks by headings, generates embeddings (with automatic `429` rate-limit retries), and upserts rows.
 3. **Verification**: `uv run python scripts/verify_rag.py` checks latency, similarity thresholds, and text integrity.
 
 ### Phase 2: LangGraph Reasoning Pipeline & Clinical Guardrails
@@ -140,6 +141,17 @@ uv run streamlit run app/llm/streamlit_bot.py
 uv run python -m app.llm.chatbot
 ```
 
+### 4. Slim Docker Image (Render / Cloud Hosting)
+
+`Dockerfile` installs only the FastAPI and LangGraph runtime packages (excluding offline `docling` ingestion and `streamlit` UI dependencies) and binds `0.0.0.0` on `${PORT:-8001}`:
+
+```bash
+docker build -t mesquare-assistant-bot .
+docker run --env-file .env -p 8001:8001 mesquare-assistant-bot
+```
+
+Set `INTERNAL_API_KEY` in production and send `X-Internal-API-Key: <key>` from your backend when calling `POST /internal/v1/chat/stream`.
+
 ---
 
 ## Testing & Quality Assurance
@@ -181,8 +193,8 @@ uv run ruff format --check .
 | `app/chat/nodes/retriever.py` | Node 3: Hybrid pgvector guideline retriever |
 | `app/chat/nodes/generator.py` | Node 4: Twin-grounded guideline response generator (`ChatOpenAI`) |
 | `app/chat/nodes/verifier.py` | Node 5: Clinical safety validation and citation generator |
-| `app/model/guideline.py` | GuidelineChunk SQLAlchemy ORM model with `halfvec(2560)` |
-| `app/utils/pdf_chunk_handler.py` | Docling extraction, heading-based chunker, and embedding generator |
+| `app/model/guideline.py` | GuidelineChunk SQLAlchemy ORM model with `halfvec(3072)` |
+| `app/utils/pdf_chunk_handler.py` | Docling extraction, heading-based chunker, and rate-limit-aware embedding generator |
 | `scripts/ingest_guidelines.py` | Ingestion CLI for processing clinical PDFs into Supabase |
 | `scripts/verify_rag.py` | Database retrieval verification script |
 | `tests/test_streaming_api.py` | Automated HTTP integration tests for SSE streaming and health checks |

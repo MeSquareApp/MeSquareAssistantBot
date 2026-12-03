@@ -4,7 +4,7 @@ CREATE EXTENSION IF NOT EXISTS vector;
 -- 2. Create dedicated schema
 CREATE SCHEMA IF NOT EXISTS rag;
 
--- 3. Create guideline chunks table with halfvec(2560) for Qwen3-Embedding-4B
+-- 3. Create guideline chunks table with halfvec(3072) for gemini-embedding-001
 DROP TABLE IF EXISTS rag.guideline_chunks CASCADE;
 
 CREATE TABLE rag.guideline_chunks (
@@ -14,7 +14,7 @@ CREATE TABLE rag.guideline_chunks (
     publication_year INT NOT NULL,
     section_title TEXT NOT NULL,
     content TEXT NOT NULL,
-    embedding halfvec(2560) NOT NULL,
+    embedding halfvec(3072) NOT NULL,
     status TEXT NOT NULL DEFAULT 'active',
     created_at TIMESTAMPTZ DEFAULT NOW()
 );

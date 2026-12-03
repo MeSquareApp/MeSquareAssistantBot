@@ -8,7 +8,8 @@ class Settings(BaseSettings):
     arc_llm_model: str = ""
     arc_llm_classifier_model: str | None = None
     arc_llm_context_tokens: int | None = None
-    embedding_model: str = "Qwen3-Embedding-4B"
+    embedding_model: str = ""
+    internal_api_key: str = ""
 
     @property
     def classifier_model(self) -> str:

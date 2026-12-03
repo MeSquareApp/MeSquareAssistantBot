@@ -1,6 +1,6 @@
--- Create RPC match function for vector similarity search using Qwen3-Embedding-4B (2560 dims)
+-- Create RPC match function for vector similarity search using gemini-embedding-001 (3072 dims)
 CREATE OR REPLACE FUNCTION rag.match_guidelines (
-    query_embedding halfvec(2560),
+    query_embedding halfvec(3072),
     match_threshold float DEFAULT 0.70,
     match_count int DEFAULT 4
 )

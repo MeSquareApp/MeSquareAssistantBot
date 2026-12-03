@@ -77,8 +77,8 @@ def generate_query_embedding(
     logger.info("Generating embedding with model '%s' for query: '%s'", model, query)
     response = client.embeddings.create(input=[query], model=model)
     embedding = response.data[0].embedding
-    assert len(embedding) == 2560, (
-        f"Embedding dimension mismatch: expected 2560, got {len(embedding)}"
+    assert len(embedding) == 3072, (
+        f"Embedding dimension mismatch: expected 3072, got {len(embedding)}"
     )
     return embedding
 
