@@ -23,7 +23,7 @@ class GuidelineChunk(Base):
     publication_year: Mapped[int] = mapped_column(Integer)
     section_title: Mapped[str] = mapped_column(String)
     content: Mapped[str] = mapped_column(Text)
-    embedding = mapped_column(HALFVEC(2560))
+    embedding = mapped_column(HALFVEC(3072))
     status: Mapped[str] = mapped_column(String, default="active", index=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()

@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import logging
+import os
 import re
+import time
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -14,10 +16,11 @@ from langchain_text_splitters import (
     MarkdownHeaderTextSplitter,
     RecursiveCharacterTextSplitter,
 )
-from openai import OpenAI
+from openai import OpenAI, RateLimitError
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import settings
 from app.model.guideline import ChunkRecord, GuidelineChunk, GuidelineMetadata
 
 logger = logging.getLogger(__name__)
@@ -118,31 +121,71 @@ def chunk_markdown(
     return chunks
 
 
+MAX_EMBED_RETRIES = 5
+RETRY_AFTER_RE = re.compile(r"retry in (\d+(?:\.\d+)?)s", re.IGNORECASE)
+
+
+def _retry_delay_seconds(exc: RateLimitError, attempt: int) -> float:
+    """Extract server-suggested retry delay or fall back to bounded backoff."""
+    match = RETRY_AFTER_RE.search(str(exc))
+    if match:
+        return float(match.group(1)) + 1.0
+    return float(min(65, 15 * (2**attempt)))
+
+
+def _embed_batch_with_retry(
+    texts: list[str],
+    client: OpenAI,
+    model: str,
+) -> list[list[float]]:
+    """Call embeddings API for one batch, sleeping and retrying on 429 rate limits."""
+    for attempt in range(MAX_EMBED_RETRIES):
+        try:
+            response = client.embeddings.create(input=texts, model=model)
+            return [item.embedding for item in response.data]
+        except RateLimitError as exc:
+            if attempt == MAX_EMBED_RETRIES - 1:
+                raise
+            delay = _retry_delay_seconds(exc, attempt)
+            logger.warning(
+                "Rate limited on model '%s'; retrying in %.1fs (attempt %d/%d).",
+                model,
+                delay,
+                attempt + 1,
+                MAX_EMBED_RETRIES,
+            )
+            time.sleep(delay)
+    raise RuntimeError("Unreachable retry loop exit in _embed_batch_with_retry")
+
+
 def embed_chunks(
     chunks: Sequence[ChunkRecord],
     client: OpenAI,
-    model: str = "Qwen3-Embedding-4B",
-    batch_size: int = 64,
+    model: str | None = None,
+    batch_size: int = 50,
 ) -> None:
-    """Generate 2560-dimensional embeddings using ARC VT's Qwen3-Embedding-4B."""
+    """Generate embeddings for chunk records using the configured embedding model."""
+    resolved_model = model or os.getenv("EMBEDDING_MODEL") or settings.embedding_model
     logger.info(
-        "Generating embeddings using model=%s in batches of %d...", model, batch_size
+        "Generating embeddings using model=%s in batches of %d...",
+        resolved_model,
+        batch_size,
     )
     for start in range(0, len(chunks), batch_size):
         batch = chunks[start : start + batch_size]
         texts = [chunk.content for chunk in batch]
         try:
-            response = client.embeddings.create(input=texts, model=model)
+            embeddings = _embed_batch_with_retry(texts, client, resolved_model)
         except Exception as exc:
             logger.error(
                 "Embedding call failed on endpoint %s with model '%s': %s",
                 client.base_url,
-                model,
+                resolved_model,
                 exc,
             )
             raise
-        for chunk, item in zip(batch, response.data, strict=True):
-            chunk.embedding = item.embedding
+        for chunk, embedding in zip(batch, embeddings, strict=True):
+            chunk.embedding = embedding
     logger.info("Successfully generated embeddings for %d chunks.", len(chunks))
 
 

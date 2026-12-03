@@ -111,3 +111,39 @@ async def test_streaming_valid_lifestyle_query(sample_twin: DigitalTwinContext) 
         assert "event: token" in body
         assert "event: citations" in body
         assert "event: done" in body
+
+
+@pytest.mark.asyncio
+async def test_streaming_requires_internal_api_key_when_configured(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Verify X-Internal-API-Key is enforced when INTERNAL_API_KEY is set."""
+    from app.core.config import settings
+
+    monkeypatch.setattr(settings, "internal_api_key", "secret-token")
+    payload: dict[str, object] = {
+        "conversation_id": "test_conv",
+        "message_id": "test_msg",
+        "query": "I have sudden severe chest pain and breath shortness",
+        "twin_context": None,
+        "history": [],
+    }
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        missing = await client.post("/internal/v1/chat/stream", json=payload)
+        assert missing.status_code == 401
+
+        wrong = await client.post(
+            "/internal/v1/chat/stream",
+            json=payload,
+            headers={"X-Internal-API-Key": "wrong-token"},
+        )
+        assert wrong.status_code == 401
+
+        valid = await client.post(
+            "/internal/v1/chat/stream",
+            json=payload,
+            headers={"X-Internal-API-Key": "secret-token"},
+        )
+        assert valid.status_code == 200
+        assert "emergency" in valid.text

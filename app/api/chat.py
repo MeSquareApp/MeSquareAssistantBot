@@ -5,18 +5,40 @@ events (early exit notices, generator token chunks, citations, and completion
 markers) as Server-Sent Events (SSE).
 """
 
+import hmac
 import json
 from collections.abc import AsyncGenerator
+from typing import Annotated
 
-from fastapi import APIRouter, status
+from fastapi import APIRouter, Depends, Header, HTTPException, status
 from openai import OpenAIError
 from sqlalchemy.exc import SQLAlchemyError
 from sse_starlette.sse import EventSourceResponse
 
 from app.chat.graph import app as workflow_app
 from app.chat.schemas import ChatRequest, GraphState
+from app.core.config import settings
 
 router = APIRouter(tags=["chat"])
+
+
+def _verify_internal_api_key(
+    x_internal_api_key: Annotated[
+        str | None, Header(alias="X-Internal-API-Key")
+    ] = None,
+) -> None:
+    """Require a matching X-Internal-API-Key header when INTERNAL_API_KEY is configured."""
+    expected = settings.internal_api_key
+    if not expected:
+        return
+    if not x_internal_api_key or not hmac.compare_digest(x_internal_api_key, expected):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or missing X-Internal-API-Key",
+        )
+
+
+InternalAuth = Annotated[None, Depends(_verify_internal_api_key)]
 
 
 def _extract_citations(raw_citations: object) -> list[dict[str, object]]:
@@ -160,6 +182,9 @@ async def stream_graph_events(
     status_code=status.HTTP_200_OK,
     summary="Stream conversational clinical RAG tokens and citations",
 )
-async def chat_stream(request: ChatRequest) -> EventSourceResponse:
+async def chat_stream(
+    request: ChatRequest,
+    _auth: InternalAuth,
+) -> EventSourceResponse:
     """Stream LangGraph clinical workflow execution events as Server-Sent Events."""
     return EventSourceResponse(stream_graph_events(request))

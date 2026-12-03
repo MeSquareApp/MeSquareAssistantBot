@@ -3,7 +3,7 @@
 Orchestrates the 4-step pipeline:
 1. Extract (Docling) -> Markdown
 2. Chunk (LangChain) -> ~600-token sections along heading boundaries
-3. Embed (ARC VT Qwen3-Embedding-4B) -> 2560-dimensional embeddings
+3. Embed (configured EMBEDDING_MODEL) -> 3072-dimensional embeddings
 4. Load (SQLAlchemy) -> rag.guideline_chunks table in PostgreSQL
 """
 
