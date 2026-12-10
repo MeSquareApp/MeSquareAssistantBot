@@ -1,3 +1,6 @@
+# The following file was generated with the assistance of Claude (version Fable 5, Anthropic, 2026).
+# Diagnostic CLI for testing prompts against the reasoning pipeline.
+
 """Diagnostic CLI tool for evaluating chat prompts against the LangGraph semantic pipeline.
 
 Allows testing individual prompts, running benchmark gate scenarios, or launching

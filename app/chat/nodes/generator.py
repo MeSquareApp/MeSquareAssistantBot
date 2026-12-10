@@ -1,3 +1,6 @@
+# The following file was generated with the assistance of Claude (version Fable 5, Anthropic, 2026).
+# Graph node 4: twin-grounded response generation from retrieved guideline excerpts.
+
 """Node 4: Twin-grounded generation with official clinical guideline excerpts.
 
 Constructs clinical context from patient digital twin parameters and retrieved

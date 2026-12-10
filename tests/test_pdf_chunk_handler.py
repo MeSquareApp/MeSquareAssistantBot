@@ -1,3 +1,6 @@
+# The following file was generated with the assistance of Claude (version Fable 5, Anthropic, 2026).
+# Unit tests for chunk embedding and rate-limit retry logic.
+
 """Unit tests for guideline chunk embedding and rate-limit retry logic."""
 
 from unittest.mock import MagicMock, patch

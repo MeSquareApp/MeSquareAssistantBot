@@ -1,3 +1,6 @@
+# The following file was generated with the assistance of Claude (version Fable 5, Anthropic, 2026).
+# Compiles the LangGraph clinical reasoning pipeline (topic, medication gate, retrieval, generation, verification) into a state graph.
+
 """Compiled LangGraph semantic pipeline and guardrails for MeSquareAssistantBot.
 
 Assembles topic detection, pharmaceutical gating, pgvector retrieval,

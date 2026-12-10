@@ -1,3 +1,6 @@
+-- The following file was generated with the assistance of Claude (version Fable 5, Anthropic, 2026).
+-- Migration: create the rag.match_guidelines similarity search function.
+
 -- Create RPC match function for vector similarity search using gemini-embedding-001 (3072 dims)
 CREATE OR REPLACE FUNCTION rag.match_guidelines (
     query_embedding halfvec(3072),

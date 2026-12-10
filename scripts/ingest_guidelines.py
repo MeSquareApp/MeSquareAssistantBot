@@ -1,3 +1,6 @@
+# The following file was generated with the assistance of Claude (version Fable 5, Anthropic, 2026).
+# CLI pipeline that ingests guideline PDFs into the RAG knowledge base.
+
 """Ingestion script for clinical guideline PDFs.
 
 Orchestrates the 4-step pipeline:

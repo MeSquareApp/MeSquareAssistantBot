@@ -1,3 +1,6 @@
+# The following file was generated with the assistance of Claude (version Fable 5, Anthropic, 2026).
+# Runs labelled prompts through the topic classifier and reports accuracy (live LLM).
+
 """Run labelled prompts through the topic classifier and report accuracy.
 
 Calls the ARC endpoint, so it is not part of the standard pytest suite:

@@ -1,3 +1,6 @@
+# The following file was generated with the assistance of Claude (version Fable 5, Anthropic, 2026).
+# Graph nodes package init re-exporting the five pipeline node functions.
+
 """Graph nodes package for LangGraph semantic pipeline."""
 
 from app.chat.nodes.generator import generate_response

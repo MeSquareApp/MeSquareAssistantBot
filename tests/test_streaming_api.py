@@ -1,3 +1,6 @@
+# The following file was generated with the assistance of Claude (version Fable 5, Anthropic, 2026).
+# Integration tests for the FastAPI SSE streaming chat service.
+
 """Integration test suite for the FastAPI SSE streaming chat service."""
 
 import pytest

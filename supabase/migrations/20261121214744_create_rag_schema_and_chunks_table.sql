@@ -1,3 +1,6 @@
+-- The following file was generated with the assistance of Claude (version Fable 5, Anthropic, 2026).
+-- Migration: enable pgvector, create the rag schema and guideline chunks table.
+
 -- 1. Enable vector extension
 CREATE EXTENSION IF NOT EXISTS vector;
 

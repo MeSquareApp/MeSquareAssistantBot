@@ -1,3 +1,6 @@
+# The following file was generated with the assistance of Claude (version Fable 5, Anthropic, 2026).
+# System and classifier prompts for the health-education chatbot.
+
 SYSTEM_PROMPT = """\
 You are MeSquare Assistant, a health-education assistant. You explain lab results \
 and biomarkers (lipids, ApoB, Lp(a), hs-CRP, HbA1c, glucose, eGFR, UACR, CBC, liver, \

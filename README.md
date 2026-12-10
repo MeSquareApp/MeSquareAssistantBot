@@ -161,6 +161,7 @@ Run the test suite and quality gates:
 ```bash
 # 1. Run all unit and integration tests
 uv run pytest
+uv run pytest -v # For more descriptions
 
 # 2. Run only the FastAPI SSE streaming API test suite
 uv run pytest tests/test_streaming_api.py -v
@@ -173,6 +174,27 @@ uv run ruff check .
 uv run ruff format --check .
 ```
 
+# What the tests cover
+
+1. test_topic_detector.py:
+Tests emergency keyword detection, topic-classifier response handling, classifier-error fallback, and use of recent conversation history. It also checks that the chatbot skips its main LLM for emergency/off-topic messages, calls it for in-scope questions, and trims long histories.
+
+2. test_workflow.py: 
+Tests the full LangGraph flow: emergency and off-topic exits, medication-request blocking, and lifestyle answers with retrieved chunks and citations. Some cases may call the configured LLM and database.
+
+3. test_streaming_api.py:
+Exercises the FastAPI health endpoint and chat-stream endpoint. It checks expected SSE event markers for emergency, medication, and lifestyle requests, plus internal API-key enforcement. The lifestyle case may require live model and database configuration.
+
+4. test_pdf_chunk_handler.py: 
+Mocks an embedding API rate-limit response, then checks that embedding generation waits the server-suggested delay, retries, and stores the returned embedding.
+
+5. test_verify_rag.py
+Tests the RAG verification validator using synthetic search results. It checks acceptance and rejection for result count, similarity, clinical-domain match, text integrity, and latency; it does not query the live database.
+
+6. eval_topic_cases.py
+Runs 24 labeled prompts through the configured topic classifier and prints the number and percentage classified correctly. It is a standalone evaluation script, not a pytest test, and requires a working classifier endpoint.
+
+There are a total of 147 tests, 144 of which pass and 3 have been skipped. The 3 that are skipped are all done so intentionally due to them being environment dependent. They are not actually failing. 
 ---
 
 ## Project Layout

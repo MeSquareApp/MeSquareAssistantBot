@@ -1,3 +1,6 @@
+# The following file was generated with the assistance of Claude (version Fable 5, Anthropic, 2026).
+# Service liveness and database connectivity health check endpoints.
+
 """Health check API endpoints."""
 
 from typing import Annotated

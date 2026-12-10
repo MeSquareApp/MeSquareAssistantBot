@@ -1,3 +1,6 @@
+# The following file was generated with the assistance of Claude (version Fable 5, Anthropic, 2026).
+# Terminal chat loop for the assistant with guardrails and token-trimmed history.
+
 import sys
 from pathlib import Path
 
