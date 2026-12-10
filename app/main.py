@@ -1,3 +1,6 @@
+# The following file was generated with the assistance of Claude (version Fable 5, Anthropic, 2026).
+# Main FastAPI application: CORS, lifespan cleanup, and router registration.
+
 """Main FastAPI application initialization and routing."""
 
 from collections.abc import AsyncIterator

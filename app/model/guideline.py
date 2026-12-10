@@ -1,3 +1,6 @@
+# The following file was generated with the assistance of Claude (version Fable 5, Anthropic, 2026).
+# SQLAlchemy model for the rag.guideline_chunks table plus metadata dataclasses.
+
 import uuid
 from dataclasses import dataclass
 from datetime import datetime

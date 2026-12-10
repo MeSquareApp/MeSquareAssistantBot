@@ -1,3 +1,6 @@
+# The following file was generated with the assistance of Claude (version Fable 5, Anthropic, 2026).
+# Streamlit web UI for the assistant with twin controls and citation display.
+
 """Streamlit web interface for MeSquare Cardiovascular Assistant.
 
 Integrates the compiled LangGraph clinical reasoning pipeline with interactive

@@ -1,3 +1,6 @@
+# The following file was generated with the assistance of Claude (version Fable 5, Anthropic, 2026).
+# Chat API endpoint that streams the LangGraph workflow's events as SSE.
+
 """Chat API endpoints for agentic reasoning and SSE streaming.
 
 Wraps the compiled LangGraph clinical reasoning workflow and streams execution

@@ -1,3 +1,6 @@
+# The following file was generated with the assistance of Claude (version Fable 5, Anthropic, 2026).
+# Unit tests for topic detection, emergency triage, and chatbot routing.
+
 """Unit tests for topic detection, emergency triage, and chatbot routing."""
 
 from unittest.mock import MagicMock

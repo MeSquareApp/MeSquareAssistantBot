@@ -1,3 +1,6 @@
+# The following file was generated with the assistance of Claude (version Fable 5, Anthropic, 2026).
+# Tests for the LangGraph pipeline guardrails and citation extraction.
+
 """Automated verification test suite for LangGraph semantic pipeline and guardrails.
 
 Validates emergency triage exit, off-topic refusal, deterministic pharmaceutical

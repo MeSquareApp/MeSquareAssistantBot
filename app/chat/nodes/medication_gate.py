@@ -1,3 +1,6 @@
+# The following file was generated with the assistance of Claude (version Fable 5, Anthropic, 2026).
+# Graph node 2: deterministic gate blocking medication and dosage advice.
+
 """Node 2: Deterministic pharmaceutical drug entity and intent gate.
 
 Blocks clinical medication advice, prescriptions, and dosage adjustments

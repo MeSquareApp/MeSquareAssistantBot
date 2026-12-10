@@ -1,3 +1,6 @@
+# The following file was generated with the assistance of Claude (version Fable 5, Anthropic, 2026).
+# CLI smoke-test runner executing curated prompt suites through the pipeline.
+
 """Smoke testing CLI runner for MeSquareAssistantBot.
 
 Loads curated clinical prompt suites from tests/smoke_prompts/, executes them

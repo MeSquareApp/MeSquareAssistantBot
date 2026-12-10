@@ -1,3 +1,6 @@
+-- The following file was generated with the assistance of Claude (version Fable 5, Anthropic, 2026).
+-- Migration: move guideline embeddings from 2560 to 3072 dimensions.
+
 -- Migrate rag.guideline_chunks and rag.match_guidelines from 2560 to 3072 dims for gemini-embedding-001.
 -- Existing 2560-dim rows must be cleared because they are incompatible with 3072-dim vectors.
 DROP INDEX IF EXISTS rag.idx_guideline_chunks_embedding;

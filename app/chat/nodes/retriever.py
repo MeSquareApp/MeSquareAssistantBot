@@ -1,3 +1,6 @@
+# The following file was generated with the assistance of Claude (version Fable 5, Anthropic, 2026).
+# Graph node 3: pgvector similarity search over the guideline chunks table.
+
 """Node 3: Vector similarity retriever over clinical guideline knowledge base.
 
 Embeds the clinical query using the configured embedding model and executes

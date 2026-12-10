@@ -1,3 +1,6 @@
+# The following file was generated with the assistance of Claude (version Fable 5, Anthropic, 2026).
+# Guideline PDF extraction, markdown chunking, embedding, and loading helpers.
+
 """Helper functions for clinical guideline PDF extraction, chunking, embedding, and loading."""
 
 from __future__ import annotations

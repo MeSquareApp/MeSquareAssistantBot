@@ -1,3 +1,6 @@
+# The following file was generated with the assistance of Claude (version Fable 5, Anthropic, 2026).
+# Application settings from .env via pydantic-settings (database, LLM, embeddings).
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 

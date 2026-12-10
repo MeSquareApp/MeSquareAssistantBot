@@ -1,3 +1,6 @@
+# The following file was generated with the assistance of Claude (version Fable 5, Anthropic, 2026).
+# Chat package init re-exporting the reasoning graph and its schemas.
+
 """Chat package containing clinical reasoning graph, schemas, and guardrails."""
 
 from app.chat.graph import app, build_workflow

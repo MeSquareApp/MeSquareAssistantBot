@@ -1,3 +1,6 @@
+# The following file was generated with the assistance of Claude (version Fable 5, Anthropic, 2026).
+# Graph node 1: classifies queries as lifestyle, emergency, or off-topic.
+
 """Node 1: Topic detection and emergency triage classifier.
 
 Classifies inbound patient inquiries into cardiovascular lifestyle questions,

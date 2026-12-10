@@ -1,3 +1,6 @@
+# The following file was generated with the assistance of Claude (version Fable 5, Anthropic, 2026).
+# Pydantic schemas and LangGraph state for twin context, messages, and citations.
+
 """Domain schemas and graph state contracts for MeSquareAssistantBot.
 
 Defines the Digital Twin context contracts, clinical message schemas,

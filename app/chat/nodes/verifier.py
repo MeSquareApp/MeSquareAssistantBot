@@ -1,3 +1,6 @@
+# The following file was generated with the assistance of Claude (version Fable 5, Anthropic, 2026).
+# Graph node 5: fail-safe medication check and citation mapping.
+
 """Node 5: Citation mapper and fail-safe clinical safety verifier.
 
 Performs secondary gate checks against output text to guarantee no pharmaceutical
